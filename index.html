@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bé Học Toán 5 Tuổi - Sửa Lỗi Âm Thanh</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght=700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff7675, #ffeaa7);
+            font-family: 'Baloo 2', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        #game-container {
+            background: #ffffff;
+            border: 5px solid #ff7675;
+            border-radius: 24px;
+            width: 92vw;
+            height: 92vh;
+            max-width: 420px;
+            max-height: 850px;
+            padding: 15px;
+            box-shadow: 0 8px 0 #d63031, 0 15px 15px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Màn hình bắt đầu để kích hoạt âm thanh trên điện thoại */
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        #start-screen h1 { font-size: 28px; color: #ff7675; margin-bottom: 30px; text-align: center; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 8%;
+        }
+
+        .scoreboard {
+            background: #fff5f5;
+            border: 2px solid #ff7675;
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #2d3436;
+        }
+        .score-number { color: #ff7675; }
+
+        .timer-box {
+            background: #6c5ce7;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 12px;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 3px 0 #4834d4;
+        }
+
+        .title {
+            font-size: 22px;
+            color: #2d3436;
+            margin: 2px 0;
+            height: 5%;
+        }
+
+        .speaker-btn {
+            background: #fdcb6e;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 15px;
+            font-size: 14px;
+            font-family: 'Baloo 2', cursive;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #e17055;
+            font-weight: bold;
+            align-self: center;
+        }
+
+        .question-box {
+            background-color: #fffdf0;
+            border: 2px dashed #ff7675;
+            border-radius: 16px;
+            padding: 10px;
+            height: 32%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #2d3436;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .visual-split {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            background: white;
+            border-radius: 12px;
+            padding: 8px 5px;
+            border: 1px solid #ffeaa7;
+        }
+
+        .split-box {
+            background: #f1f2f6;
+            border-radius: 8px;
+            padding: 4px;
+            min-width: 75px;
+            max-width: 95px;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .arrow-indicator {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff7675;
+        }
+
+        .options-vertical-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 45%;
+            justify-content: center;
+        }
+
+        .option-btn {
+            font-family: 'Baloo 2', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            background: #ffffff;
+            color: #2d3436;
+            border: 3px solid #ff7675;
+            border-radius: 16px;
+            width: 100%;
+            padding: 10px 15px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ff7675;
+        }
+
+        .option-btn.btn-correct {
+            background: #2ed573 !important;
+            border-color: #2ed573 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 #26af5f !important;
+        }
+
+        .option-btn.btn-wrong {
+            background: #ff4757 !important;
+            border-color: #ff4757 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 #d63031 !important;
+        }
+
+        .result-screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 18px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 15px;
+        }
+
+        .result-screen h2 { font-size: 26px; color: #2ed573; margin: 10px 0; text-align: center; }
+        .result-screen p { font-size: 18px; color: #2d3436; margin: 5px 0 20px 0; text-align: center; }
+        .result-screen.fail h2 { color: #ff4757; }
+
+        .btn-action {
+            font-family: 'Baloo 2', cursive;
+            font-size: 20px;
+            padding: 8px 40px;
+            background: #ff7675;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d63031;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- MÀN HÌNH BẮT ĐẦU ÉP KÍCH HOẠT ÂM THANH -->
+    <div id="start-screen">
+        <h1>BÉ VUI HỌC TOÁN <br> TÁCH SỐ PHẠM VI 8 🍎</h1>
+        <button class="btn-action" style="background:#2ed573; box-shadow:0 4px 0 #26af5f;" onclick="startGameNow()">BẮT ĐẦU CHƠI 🎉</button>
+    </div>
+
+    <div class="top-bar">
+        <div class="scoreboard">
+            <div>Câu: <span id="round-txt" class="score-number">1/5</span> | ⭐: <span id="correct-txt" class="score-number" style="color:#2ed573;">0</span></div>
+        </div>
+        <div class="timer-box">⏳ <span id="timer-txt">30</span>s</div>
+    </div>
+
+    <h1 class="title">Tập Tách Số 8 🍎</h1>
+    <button class="speaker-btn" onclick="speakCurrentQuestion()">🔊 Nhắc lại câu hỏi</button>
+
+    <div class="question-box">
+        <div class="question-text" id="q-text">Đang tải câu hỏi...</div>
+        
+        <div class="visual-split">
+            <div class="split-box" id="src-emoji">🍎🍎🍎🍎<br>🍎🍎🍎🍎</div>
+            <div class="arrow-indicator">➔</div>
+            <div class="split-box" id="part1-emoji">🍎🍎🍎</div>
+            <div class="arrow-indicator">và</div>
+            <div class="split-box" id="part2-emoji">❓</div>
+        </div>
+    </div>
+
+    <div class="options-vertical-stack" id="options-box"></div>
+
+    <div class="result-screen" id="popup-screen">
+        <h2 id="popup-msg">Đúng rồi! 🎉</h2>
+        <p id="popup-subtext"></p>
+        <button class="btn-action" id="popup-btn" onclick="advanceGame()">Tiếp theo ➡️</button>
+    </div>
+</div>
+
+<script>
+    const quizDatabase = [
+        { q: "Có 8 quả táo, tách thành 3 quả và mấy quả hả bé?", src: "🍎🍎🍎🍎<br>🍎🍎🍎🍎", p1: "🍎🍎🍎", p2: "❓", options: ["4 quả", "5 quả", "6 quả", "2 quả"], ans: "5 quả", script: "Có tám quả táo, tách thành ba quả và mấy quả hả bé?" },
+        { q: "Có 8 bạn cá vàng, tách thành 4 bạn và mấy bạn?", src: "🐟🐟🐟🐟<br>🐟🐟🐟🐟", p1: "🐟🐟🐟🐟", p2: "❓", options: ["3 bạn", "5 bạn", "4 bạn", "2 bạn"], ans: "4 bạn", script: "Có tám bạn cá vàng, tách thành bốn bạn và mấy bạn nhỉ?" },
+        { q: "Có 8 quả dâu tây, tách thành 6 quả và mấy quả?", src: "🍓🍓🍓🍓<br>🍓🍓🍓🍓", p1: "🍓🍓🍓🍓<br>🍓🍓", p2: "❓", options: ["1 quả", "3 quả", "4 quả", "2 quả"], ans: "2 quả", script: "Có tám quả dâu tây, tách thành sáu quả và mấy quả?" },
+        { q: "Có 8 chú rùa, tách thành 1 chú và mấy chú?", src: "🐢🐢🐢🐢<br>🐢🐢🐢🐢", p1: "🐢", p2: "❓", options: ["7 chú", "6 chú", "5 chú", "4 chú"], ans: "7 chú", script: "Có tám chú rùa, tách thành một chú và mấy chú?" },
+        { q: "Có 8 quả bóng, tách thành 2 quả và mấy quả hả bé?", src: "⚽⚽⚽⚽<br>⚽⚽⚽⚽", p1: "⚽⚽", p2: "❓", options: ["4 quả", "5 quả", "6 quả", "7 quả"], ans: "6 quả", script: "Có tám quả bóng, tách thành hai quả và mấy quả hả bé?" }
+    ];
+
+    let gameQuestions = [];
+    let currentRoundIndex = 0;
+    let totalCorrect = 0;
+    let canClick = true;
+    let timeLeft = 30;
+    let timerInterval = null;
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function speakVietnamese(text) {
+        if ('speechSynthesis' in window) {
+            // Không dùng lệnh .cancel() liên tục nữa để tránh đơ lỗi trên iOS
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'vi-VN';
+            utterance.rate = 0.85; 
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function speakCurrentQuestion() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // Chỉ dùng khi người dùng chủ động bấm nghe lại
+        }
+        const currentQ = gameQuestions[currentRoundIndex];
+        speakVietnamese(currentQ.script);
+    }
+
+    function playSound(type) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator(); 
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+        
+        if (type === 'correct') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(180, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        }
+    }
+
+    function startGameNow() {
+        initAudio();
+        document.getElementById('start-screen').style.display = 'none';
+        
+        // Trộn đề và vào màn chơi
+        gameQuestions = [...quizDatabase].sort(() => Math.random() - 0.5);
+        currentRoundIndex = 0;
+        totalCorrect = 0;
+        setupRound();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 30;
+        document.getElementById('timer-txt').innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-txt').innerText = timeLeft;
+            if (timeLeft === 5) speakVietnamese("Sắp hết giờ rồi!");
+            if (timeLeft <= 0) { clearInterval(timerInterval); handleTimeOut(); }
+        }, 1000);
+    }
+
+    function setupRound() {
+        document.getElementById('round-txt').innerText = `${currentRoundIndex + 1}/5`;
+        document.getElementById('correct-txt').innerText = totalCorrect;
+        document.getElementById('popup-screen').style.display = 'none';
+        document.getElementById('popup-screen').classList.remove('fail');
+        canClick = true;
+
+        const currentQ = gameQuestions[currentRoundIndex];
+        document.getElementById('q-text').innerText = currentQ.q;
+        document.getElementById('src-emoji').innerHTML = currentQ.src;
+        document.getElementById('part1-emoji').innerHTML = currentQ.p1;
+        document.getElementById('part2-emoji').innerText = "❓";
+
+        const oBox = document.getElementById('options-box');
+        oBox.innerHTML = '';
+
+        const labels = ['A: ', 'B: ', 'C: ', 'D: '];
+        currentQ.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = labels[index] + opt;
+            btn.onclick = () => verifyAnswer(btn, opt);
+            oBox.appendChild(btn);
+        });
+
+        startTimer();
+        // Để một nhịp trễ nhỏ giúp thiết bị xử lý âm thanh mượt mà
+        setTimeout(() => { speakVietnamese(currentQ.script); }, 300);
+    }
+
+    function verifyAnswer(clickedBtn, selectedValue) {
+        if (!canClick) return;
+        canClick = false;
+        clearInterval(timerInterval);
+
+        const currentQ = gameQuestions[currentRoundIndex];
+        const isCorrect = (selectedValue === currentQ.ans);
+        document.getElementById('part2-emoji').innerText = currentQ.ans;
+
+        if (isCorrect) {
+            totalCorrect++;
+            clickedBtn.classList.add('btn-correct');
+            playSound('correct');
+            speakVietnamese(`Đúng rồi! Bé giỏi quá!`);
+            setTimeout(() => { showPopupResult(true, `Chính xác! 🎉`, `8 gồm ${currentQ.p1.replace(/<br>/g, "").length / 2} và ${selectedValue.charAt(0)}`); }, 1200);
+        } else {
+            clickedBtn.classList.add('btn-wrong');
+            playSound('wrong');
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if(btn.innerText.includes(currentQ.ans)) btn.classList.add('btn-correct');
+            });
+            speakVietnamese(`Chưa đúng rồi!`);
+            setTimeout(() => { showPopupResult(false, `Tiếc quá! ❌`, `Đáp án đúng là: ${currentQ.ans}`); }, 1200);
+        }
+    }
+
+    function handleTimeOut() {
+        if (!canClick) return;
+        canClick = false;
+        const currentQ = gameQuestions[currentRoundIndex];
+        document.getElementById('part2-emoji').innerText = currentQ.ans;
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            if(btn.innerText.includes(currentQ.ans)) btn.classList.add('btn-correct');
+        });
+        speakVietnamese("Hết giờ rồi!");
+        playSound('wrong');
+        setTimeout(() => { showPopupResult(false, `Hết giờ rồi! ⏰`, `Đáp án là: ${currentQ.ans}`); }, 1200);
+    }
+
+    function showPopupResult(isSuccess, title, subtext) {
+        const popup = document.getElementById('popup-screen');
+        const msg = document.getElementById('popup-msg');
+        const sub = document.getElementById('popup-subtext');
+        const btn = document.getElementById('popup-btn');
+
+        if (!isSuccess) popup.classList.add('fail');
+        msg.innerText = title;
+        sub.innerText = subtext;
+
+        if (currentRoundIndex >= 4) {
+            msg.innerText = "🏆 TỔNG KẾT BÀI HỌC 🏆";
+            sub.innerHTML = `Bé đã hoàn thành xuất sắc!<br><span style="color:#2ed573; font-weight:bold; font-size:22px;">⭐ Đúng: ${totalCorrect}/5 câu</span>`;
+            btn.innerText = "Chơi lại từ đầu 🔄";
+            btn.dataset.mode = "reset";
+            setTimeout(() => { speakVietnamese(`Bé đúng được ${totalCorrect} câu nhé!`); }, 300);
+        } else {
+            btn.innerText = "Tiếp theo ➡️";
+            btn.dataset.mode = "next";
+        }
+        popup.style.display = 'flex';
+    }
+
+    function advanceGame() {
+        const btn = document.getElementById('popup-btn');
+        if (btn.dataset.mode === "reset") {
+            startGameNow();
+        } else {
+            currentRoundIndex++;
+            setupRound();
+        }
+    }
+</script>
+
+</body>
+</html>
